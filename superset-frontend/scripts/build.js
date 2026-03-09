@@ -55,16 +55,28 @@ function getPackages(packagePattern, tsOnly = false) {
   if (!pattern.includes('*')) {
     pattern = `*${pattern}`;
   }
+  const ext = tsOnly ? '{ts,tsx}' : '{ts,tsx,js,jsx}';
+  const searchPaths = [
+    `./node_modules/@superset-ui/${pattern}/src/**/*.${ext}`,
+    `./plugins/${pattern}/src/**/*.${ext}`,
+  ];
   const packages = [
     ...new Set(
       fastGlob
-        .sync([
-          `./node_modules/@superset-ui/${pattern}/src/**/*.${
-            tsOnly ? '{ts,tsx}' : '{ts,tsx,js,jsx}'
-          }`,
-        ])
-        .map(x => x.split('/')[3])
-        .filter(x => !META_PACKAGES.has(x)),
+        .sync(searchPaths)
+        .map(x => {
+          const parts = x.replace(/\\/g, '/').split('/');
+          const nmIdx = parts.indexOf('node_modules');
+          const pluginsIdx = parts.indexOf('plugins');
+          if (nmIdx >= 0 && parts[nmIdx + 1] === '@superset-ui') {
+            return parts[nmIdx + 2];
+          }
+          if (pluginsIdx >= 0) {
+            return parts[pluginsIdx + 1];
+          }
+          return null;
+        })
+        .filter(x => x && !META_PACKAGES.has(x)),
     ),
   ];
   if (packages.length === 0) {

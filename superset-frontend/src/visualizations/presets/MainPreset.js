@@ -42,6 +42,7 @@ import {
 } from '@superset-ui/legacy-preset-chart-nvd3';
 import { DeckGLChartPreset } from '@superset-ui/legacy-preset-chart-deckgl';
 import { CartodiagramPlugin } from '@superset-ui/plugin-chart-cartodiagram';
+import { DeckglTerrainChartPlugin } from '@superset-ui/plugin-chart-deckgl-terrain';
 import {
   BigNumberChartPlugin,
   BigNumberTotalChartPlugin,
@@ -191,6 +192,7 @@ export default class MainPreset extends Preset {
             },
           ],
         }).configure({ key: VizType.Cartodiagram }),
+        new DeckglTerrainChartPlugin().configure({ key: VizType.DeckglTerrain }),
         ...experimentalPlugins,
         ...agGridTablePlugin,
       ],

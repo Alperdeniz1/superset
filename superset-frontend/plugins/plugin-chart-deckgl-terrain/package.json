@@ -1,0 +1,32 @@
+{
+  "name": "@superset-ui/plugin-chart-deckgl-terrain",
+  "version": "0.1.0",
+  "description": "Superset Chart Plugin - deck.gl Terrain Layer",
+  "sideEffects": false,
+  "main": "lib/index.js",
+  "module": "esm/index.js",
+  "files": [
+    "esm",
+    "lib"
+  ],
+  "keywords": [
+    "superset",
+    "deckgl",
+    "terrain"
+  ],
+  "author": "Superset",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@deck.gl/core": "^9.1.14",
+    "@deck.gl/geo-layers": "^9.1.13",
+    "@deck.gl/react": "^9.1.14"
+  },
+  "peerDependencies": {
+    "@superset-ui/chart-controls": "*",
+    "@superset-ui/core": "*",
+    "react": "^17.0.2"
+  }
+}

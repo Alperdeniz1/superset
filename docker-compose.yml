@@ -23,7 +23,11 @@
 #
 # For verbose logging during development:
 # - Set SUPERSET_LOG_LEVEL=debug in docker/.env-local for detailed Superset logs
+#
+# Custom image/container names to avoid conflicts with existing Superset setups.
+# Use: docker compose -p superset-terrain-layer up -d
 # -----------------------------------------------------------------------
+name: superset-terrain-layer
 x-superset-user: &superset-user root
 x-superset-volumes: &superset-volumes
   # /app/pythonpath_docker will be appended to the PYTHONPATH in the final container
@@ -51,7 +55,7 @@ services:
       - path: docker/.env-local # optional override
         required: false
     image: nginx:latest
-    container_name: superset_nginx
+    container_name: superset_terrain_nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -63,7 +67,7 @@ services:
 
   redis:
     image: redis:7
-    container_name: superset_cache
+    container_name: superset_terrain_cache
     restart: unless-stopped
     ports:
       - "127.0.0.1:6379:6379"
@@ -77,15 +81,16 @@ services:
       - path: docker/.env-local # optional override
         required: false
     image: postgres:16
-    container_name: superset_db
+    container_name: superset_terrain_db
     restart: unless-stopped
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - db_home:/var/lib/postgresql/data
       - ./docker/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
 
   superset:
+    image: superset-terrain-layer/superset:6.0.1
     env_file:
       - path: docker/.env # default
         required: true
@@ -93,7 +98,7 @@ services:
         required: false
     build:
       <<: *common-build
-    container_name: superset_app
+    container_name: superset_terrain_app
     command: ["/app/docker/docker-bootstrap.sh", "app"]
     restart: unless-stopped
     ports:
@@ -109,7 +114,8 @@ services:
     volumes: *superset-volumes
 
   superset-websocket:
-    container_name: superset_websocket
+    container_name: superset_terrain_websocket
+    image: superset-terrain-layer/superset-websocket:6.0.1
     build: ./superset-websocket
     ports:
       - 8080:8080
@@ -144,7 +150,7 @@ services:
   superset-init:
     build:
       <<: *common-build
-    container_name: superset_init
+    container_name: superset_terrain_init
     command: ["/app/docker/docker-init.sh"]
     env_file:
       - path: docker/.env # default
@@ -162,6 +168,7 @@ services:
       disable: true
 
   superset-node:
+    image: superset-terrain-layer/superset-node:6.0.1
     build:
       context: .
       target: superset-node
@@ -181,7 +188,7 @@ services:
       superset: "http://superset:8088"
     ports:
       - "127.0.0.1:9000:9000"  # exposing the dynamic webpack dev server
-    container_name: superset_node
+    container_name: superset_terrain_node
     command: ["/app/docker/docker-frontend.sh"]
     env_file:
       - path: docker/.env # default
@@ -193,7 +200,7 @@ services:
   superset-worker:
     build:
       <<: *common-build
-    container_name: superset_worker
+    container_name: superset_terrain_worker
     command: ["/app/docker/docker-bootstrap.sh", "worker"]
     env_file:
       - path: docker/.env # default
@@ -219,7 +226,7 @@ services:
   superset-worker-beat:
     build:
       <<: *common-build
-    container_name: superset_worker_beat
+    container_name: superset_terrain_worker_beat
     command: ["/app/docker/docker-bootstrap.sh", "beat"]
     env_file:
       - path: docker/.env # default
@@ -237,7 +244,7 @@ services:
   superset-tests-worker:
     build:
       <<: *common-build
-    container_name: superset_tests_worker
+    container_name: superset_terrain_tests_worker
     command: ["/app/docker/docker-bootstrap.sh", "worker"]
     env_file:
       - path: docker/.env # default
